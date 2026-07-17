@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/pratik90908/ARES/internal/config"
+	"github.com/pratik90908/ARES/internal/model"
 	"github.com/pratik90908/ARES/internal/policy"
 	"github.com/pratik90908/ARES/internal/scope"
 	"gopkg.in/yaml.v3"
@@ -234,12 +235,57 @@ func engageCurrent(args []string, out io.Writer) error {
 	result := map[string]any{"config_path": path, "exists": exists, "active": active, "configured": configured, "source": source}
 	if configured && !exists {
 		result["error"] = "configured engagement does not exist; clear the stale ARES_CONFIG override or bootstrap a new engagement"
+	} else if exists {
+		capabilities, err := engagementCapabilities(path)
+		if err != nil {
+			result["active"] = false
+			result["error"] = "configured engagement is invalid: " + err.Error()
+		} else {
+			result["capabilities"] = capabilities
+		}
 	}
 	if *jsonOut {
 		return json.NewEncoder(out).Encode(result)
 	}
-	fmt.Fprintf(out, "Config: %s\nExists: %v\nActive: %v\nSource: %s\n", path, exists, active, source)
+	fmt.Fprintf(out, "Config: %s\nExists: %v\nActive: %v\nSource: %s\n", path, exists, result["active"], source)
+	if capabilities, ok := result["capabilities"].(map[string]any); ok {
+		fmt.Fprintf(out, "Policy: %v\nIntrusive: %v\nDestructive: %v\n", capabilities["policy"], capabilities["intrusive"], capabilities["destructive"])
+	}
+	if message, ok := result["error"].(string); ok {
+		fmt.Fprintln(out, "Error:", message)
+	}
 	return nil
+}
+
+func engagementCapabilities(configPath string) (map[string]any, error) {
+	cfg, err := config.Load(configPath)
+	if err != nil {
+		return nil, err
+	}
+	base := filepath.Dir(configPath)
+	manifest, err := scope.Load(relativeTo(base, cfg.ScopeFile))
+	if err != nil {
+		return nil, err
+	}
+	pol, err := policy.Load(relativeTo(base, cfg.PolicyFile))
+	if err != nil {
+		return nil, err
+	}
+	decision := func(risk model.Risk) map[string]any {
+		d := pol.Check("http.request", "httpreq", risk, false)
+		return map[string]any{"allowed": d.Allowed, "approval_required": d.ApprovalRequired, "reason": d.Reason}
+	}
+	return map[string]any{
+		"policy":               pol.Name,
+		"passive":              decision(model.RiskPassive),
+		"safe":                 decision(model.RiskSafe),
+		"intrusive":            decision(model.RiskIntrusive),
+		"destructive":          decision(model.RiskDestructive),
+		"max_request_rate":     manifest.MaxRequestRate,
+		"max_concurrency":      manifest.MaxConcurrency,
+		"max_runtime":          manifest.MaxRuntime,
+		"operator_prompt_rule": "do not ask again for operations whose decision is allowed=true",
+	}, nil
 }
 
 func engagementManifest(name string, targets, domains, exclusions []string, rate, concurrency int, runtime string) (scope.Manifest, []string, error) {

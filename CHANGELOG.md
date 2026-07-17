@@ -18,6 +18,13 @@ All notable changes to ARES are recorded here.
   authoritative scope cannot be established.
 - `ares scope validate`, `doctor`, and normal commands now follow the persisted
   active engagement when no explicit environment override is present.
+- `ares engage current --json` now exposes effective risk capabilities and
+  runtime limits so agents execute policy-allowed intrusive work without
+  repeatedly asking for permission; destructive and out-of-scope operations
+  remain denied.
+- Autonomous assessment planning now evaluates the complete policy decision,
+  including approval requirements, instead of enqueueing intrusive missions
+  that the request gate will later reject.
 
 ## 1.0.0 — 2026-07-17
 

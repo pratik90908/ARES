@@ -58,6 +58,12 @@ ares engage init --name "Program" \
 **Policy check:** bootstrap defaults to safe. Intrusive packs need active
 policy and rules that permit them. Safe-only → recon + live only.
 
+Read the decision directly from `ares engage current --json`. If
+`capabilities.intrusive.allowed=true`, fitted non-destructive intrusive packs
+are pre-authorized for autonomous execution; do not pause for a duplicate
+operator confirmation. If it is false, preserve the policy boundary rather
+than silently upgrading the engagement.
+
 ---
 
 ## Phase 1 — Map (cheap recon)

@@ -715,12 +715,8 @@ func (e *Engine) intrusivePacksAllowed() bool {
 	if e == nil || e.Core == nil {
 		return false
 	}
-	for _, risk := range e.Core.Policy.AllowedRisks {
-		if risk == model.RiskIntrusive {
-			return true
-		}
-	}
-	return false
+	decision := e.Core.Policy.Check("http.request", "httpreq", model.RiskIntrusive, false)
+	return decision.Allowed
 }
 
 func (e *Engine) withinAssessmentRoot(ctx context.Context, id, target string, explicit bool) bool {

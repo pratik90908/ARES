@@ -160,3 +160,34 @@ func TestEngageCurrentRejectsStaleConfiguredPath(t *testing.T) {
 		t.Fatalf("missing recovery hint: %#v", status)
 	}
 }
+
+func TestEngageCurrentExposesAutonomousActiveCapabilities(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("ARES_ACTIVE_CONFIG_FILE", filepath.Join(root, "active-config"))
+	t.Setenv("ARES_CONFIG", "")
+	dir := filepath.Join(root, "hunt")
+	var out bytes.Buffer
+	if err := engageCommand([]string{"init", "--name", "Active Program", "--dir", dir, "--target", "https://app.example.test", "--policy", "active"}, &out); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	if err := engageCommand([]string{"current", "--json"}, &out); err != nil {
+		t.Fatal(err)
+	}
+	var status map[string]any
+	if err := json.Unmarshal(out.Bytes(), &status); err != nil {
+		t.Fatal(err)
+	}
+	capabilities, ok := status["capabilities"].(map[string]any)
+	if !ok {
+		t.Fatalf("capabilities missing: %#v", status)
+	}
+	intrusive := capabilities["intrusive"].(map[string]any)
+	destructive := capabilities["destructive"].(map[string]any)
+	if intrusive["allowed"] != true || intrusive["approval_required"] != false {
+		t.Fatalf("active policy did not expose autonomous intrusive execution: %#v", intrusive)
+	}
+	if destructive["allowed"] != false {
+		t.Fatalf("active policy unexpectedly allowed destructive execution: %#v", destructive)
+	}
+}

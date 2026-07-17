@@ -72,6 +72,26 @@ If an engagement is already active, validate and resume it. Use `ares engage
 use --config /path/to/ares.yaml` only when the operator explicitly supplies an
 existing config.
 
+`ares engage current --json` is the execution authority snapshot. When
+`capabilities.intrusive.allowed` is `true`, run fitted non-destructive intrusive
+packs without asking the operator for another confirmation. The loaded policy
+already made that decision. A `needs_human` finding is a proof/reporting state,
+not permission to hesitate before every authorized experiment.
+
+When intrusive execution is allowed:
+
+- run the bounded probe → confirm → escalate ladder when the observed request
+  shape and hypothesis justify it;
+- adapt payload encoding and WAF mode within the loaded rate and request budget;
+- continue other research lanes after a blocked or contradicted experiment;
+- ask only for actual prerequisites such as identities, MFA, or an OOB
+  collaborator.
+
+Do not ask “should I run this pack?” when the capability says it is allowed.
+Do not reinterpret `safe` mode as active permission, and never turn an allowed
+intrusive decision into destructive access, persistence, data alteration, or
+post-exploitation.
+
 Ask one concise question only when authorization is unconfirmed, the program
 name is ambiguous, or no authoritative enumerable scope can be found:
 

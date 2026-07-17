@@ -92,6 +92,11 @@ setup chore. `ares engage current` discovers the active engagement across new
 shells and agent sessions. Windows users can follow the PowerShell installation
 below and use the same kickoff prompt.
 
+The JSON status also exposes the effective passive, safe, intrusive, and
+destructive decisions. CLI agents execute operations marked `allowed` without
+repeated confirmation, while keeping scope, rate limits, and destructive-action
+boundaries enforced by the runtime.
+
 Expanded kickoff prompt:
 
 ```text
