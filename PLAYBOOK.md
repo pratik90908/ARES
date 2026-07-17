@@ -11,8 +11,8 @@ Do **not** read the full `docs/` tree unless changing core code.
 
 ```bash
 export PATH="$(pwd)/.ares/bin:$(pwd):$PATH"
-export ARES_CONFIG=/absolute/path/to/engagement/ares.yaml
-ares doctor && ares status
+ares engage current --json
+ares doctor && ares scope validate && ares status
 ```
 
 ---
@@ -33,13 +33,36 @@ ares doctor && ares status
 
 | Step | Command / action | Done when |
 |---|---|---|
-| 0.1 | Confirm written authorization + program rules with operator | Yes |
-| 0.2 | `ARES_CONFIG` points at scope+policy (active if inject allowed) | `ares doctor` green |
-| 0.3 | Prefer **staging/non-prod** when program says so | Target list agreed |
-| 0.4 | `ares status` | Know queue/findings/identities |
-| 0.5 | Optional: `ares hunt purge` if legacy waste hyps | Queue clean |
+| 0.1 | Confirm written authorization | Yes |
+| 0.2 | `ares engage current --json`; resume if active | Active config is valid |
+| 0.3 | If inactive, resolve the authoritative program scope/rules read-only and run `ares engage init` | Isolated engagement activated |
+| 0.4 | Prefer **staging/non-prod** when program says so | Entry targets chosen from official scope |
+| 0.5 | `ares doctor && ares scope validate && ares status` | Runtime green; queue/findings/identities known |
+| 0.6 | Optional: `ares hunt purge` if legacy waste hyps | Queue clean |
 
-**Policy check:** intrusive packs need active policy (e.g. `bug-bounty-active`). Safe-only → recon + live only.
+Missing `ARES_CONFIG` is not a blocker. A unique program name or official
+program URL is enough to start read-only scope resolution. If no authoritative
+enumerable scope can be established, ask only for the official scope URL or one
+explicitly authorized target; never invent domains.
+
+Manual bootstrap equivalent:
+
+```bash
+ares engage init --name "Program" \
+  --target https://app.authorized.example \
+  --domain '*.authorized.example' \
+  --exclude excluded.authorized.example \
+  --policy safe --rate 2 --concurrency 2 --json
+```
+
+**Policy check:** bootstrap defaults to safe. Intrusive packs need active
+policy and rules that permit them. Safe-only → recon + live only.
+
+Read the decision directly from `ares engage current --json`. If
+`capabilities.intrusive.allowed=true`, fitted non-destructive intrusive packs
+are pre-authorized for autonomous execution; do not pause for a duplicate
+operator confirmation. If it is false, preserve the policy boundary rather
+than silently upgrading the engagement.
 
 ---
 

@@ -1,12 +1,9 @@
 # ARES hunt launch prompt
 
 Copy the prompt below into a new Codex, Claude, Grok, or other CLI-agent
-session opened at the root of this repository.
-
-Replace the `TARGET` value and any other known engagement fields. If
-`ARES_CONFIG` and durable state are already configured, the agent should
-discover and resume them. A target written in this prompt identifies the hunt
-entrypoint; it does not expand the loaded authorization or scope.
+session opened at the root of this repository. Replace only
+`PROGRAM_OR_TARGET`. An official program URL is best; a unique program name or
+an explicitly authorized target also works.
 
 ---
 
@@ -25,12 +22,20 @@ class.
 
 Before target traffic:
 
-1. Confirm the current directory, `ARES_CONFIG`, written authorization, scope,
-   policy, and rate limits.
-2. Run `ares version`, `ares doctor`, `ares scope validate`, and `ares status`.
-3. If durable work exists, resume it before creating a new assessment or queue.
-4. If authorization, scope, or configuration is missing, stop before traffic
-   and ask only for the missing prerequisite.
+1. Run `ares version` and `ares engage current --json`.
+2. If an active engagement exists, run `ares doctor`, `ares scope validate`,
+   and `ares status`, then resume durable work before creating new work.
+3. If no active engagement exists, use read-only research to resolve
+   `PROGRAM_OR_TARGET` to the authoritative program page, exact scope,
+   exclusions, rules, rates, and 3–8 useful HTTPS entrypoints. Do not infer
+   branded domains from the program name.
+4. Create and activate an isolated engagement with `ares engage init`, using
+   only authoritative targets/domains and safe policy unless the written rules
+   clearly permit active testing. Then validate and start the hunt.
+5. Do not stop or ask for an `ARES_CONFIG` path merely because none exists.
+   If authoritative scope cannot be resolved safely, ask exactly one concise
+   question: “Send the official program/scope URL or one explicitly authorized
+   target.”
 
 Then work autonomously:
 
@@ -72,17 +77,15 @@ coverage changes—not raw scanner output. Use `ares://` handles for evidence.
 Engagement block:
 
 ```text
-TARGET: https://replace-with-authorized-target.example
-ARES_CONFIG: use the current environment unless specified here
-AUTHORIZED SCOPE: use the loaded scope manifest; TARGET must be inside it
+PROGRAM_OR_TARGET: REPLACE_WITH_OFFICIAL_PROGRAM_URL_NAME_OR_AUTHORIZED_TARGET
 WRITTEN AUTHORIZATION: confirmed by the operator before launch
 Accounts/sessions: use existing ARES identities; request only if a proven path needs them
 Special constraints: obey the loaded policy and program rules
 ```
 
-Begin now with orientation and state recovery. Validate `TARGET` against the
-loaded scope, then hunt that target and its explicitly in-scope related
-surfaces.
+Begin now with orientation and state recovery. Resolve and bootstrap the
+engagement if necessary, validate its entry targets, then hunt the explicitly
+in-scope surfaces.
 
 ---
 
@@ -92,13 +95,13 @@ For agents with a smaller context window:
 
 ```text
 Read AGENTS.md and PLAYBOOK.md fully and follow them as the operating contract.
-Target: TARGET_URL_HERE. Use the current ARES_CONFIG and durable state. Verify authorization, scope,
-policy, doctor, and status before traffic; stop if any is missing. Then run an
-autonomous multi-class hunt focused on real request shapes and independently
-proven impact. Cover execution/injection, server-side paths, authz, auth,
-protocols, races, business logic, and client/live surfaces where present. Stay
-inside policy, preserve controls and negative evidence, never invent impact or
-sessions, never use arbitrary post-exploitation commands, and do not stop at
-the first finding. Continue until the AGENTS.md coverage gate is complete or a
-precise operator-controlled blocker remains. Begin now.
+Program or target: PROGRAM_OR_TARGET. Written authorization is confirmed. Run
+`ares engage current --json`; resume it if active. Otherwise resolve the
+authoritative program scope and rules read-only, bootstrap an isolated safe
+engagement with `ares engage init`, validate it, and begin. Never invent scope.
+If resolution fails, ask only for the official scope URL or one authorized
+target—not a config path. Run an autonomous multi-class hunt focused on real
+request shapes and independently proven impact. Stay inside policy, preserve
+controls and negative evidence, and continue until the AGENTS.md coverage gate
+is complete or a precise operator-controlled blocker remains.
 ```

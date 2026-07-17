@@ -49,47 +49,71 @@ and less spent rereading scanner output, duplicate endpoints, and old chat.
 
 ## Fastest start: use ARES with a CLI agent
 
-Install ARES, create a separate engagement directory, and point the agent at
-that engagement's configuration:
+Install ARES, open a CLI agent in the repository, and tell it which authorized
+program to hunt. The agent can create, activate, and resume the isolated
+engagement itself:
 
 ```bash
 git clone https://github.com/pratik90908/ARES.git
 cd ARES
 ./scripts/install.sh --with-tools
-
-mkdir -p "$HOME/ares-hunts/my-program"
-cd "$HOME/ares-hunts/my-program"
-ares init
-
-# Add only the program's authorized scope and rules.
-$EDITOR scope.yaml
-$EDITOR policies/bug-bounty-safe.yaml
-export ARES_CONFIG="$PWD/ares.yaml"
-ares scope validate
 ares doctor
 
-# Open your CLI agent from the ARES repository.
-cd /path/to/ARES
 codex        # or: claude / grok / another tool-capable CLI agent
 ```
 
-Windows users can follow the equivalent PowerShell installation and engagement
-setup below. Keep the CLI agent in the ARES repository and set
-`ARES_CONFIG` to the separate engagement's `ares.yaml`.
+Then paste this and replace one value:
 
-Paste this kickoff prompt into the agent and replace both placeholders:
+```text
+Take ARES for a hunt on PROGRAM_OR_OFFICIAL_SCOPE_URL.
+Written authorization is confirmed. Read AGENTS.md and PLAYBOOK.md, resolve the
+authoritative scope and rules, bootstrap an isolated engagement if none is
+active, then start the bounded multi-class hunt. Do not ask me for a config
+path. If scope cannot be resolved safely, ask only for the official scope URL
+or one explicitly authorized target.
+```
+
+An official bounty/program URL is the strongest input. A unique program name
+works when its authoritative scope page can be resolved unambiguously. ARES
+never turns a brand name into guessed scope.
+
+What happens automatically:
+
+```text
+program or target
+  → authoritative scope/rules resolution
+  → isolated engagement bootstrap and durable activation
+  → doctor + scope validation + state recovery
+  → bounded surface mapping and multi-class testing
+```
+
+`ARES_CONFIG` remains available as an explicit override, but it is no longer a
+setup chore. `ares engage current` discovers the active engagement across new
+shells and agent sessions. Windows users can follow the PowerShell installation
+below and use the same kickoff prompt.
+
+The JSON status also exposes the effective passive, safe, intrusive, and
+destructive decisions. CLI agents execute operations marked `allowed` without
+repeated confirmation, while keeping scope, rate limits, and destructive-action
+boundaries enforced by the runtime.
+
+Expanded kickoff prompt:
 
 ```text
 Read AGENTS.md and PLAYBOOK.md completely and follow them as the operating
 contract for this authorized ARES engagement.
 
-TARGET: https://AUTHORIZED-TARGET.example
-ARES_CONFIG: /absolute/path/to/engagement/ares.yaml
+PROGRAM_OR_TARGET: OFFICIAL_PROGRAM_URL_NAME_OR_AUTHORIZED_TARGET
 WRITTEN AUTHORIZATION: confirmed by the operator
 
-Before sending traffic, verify the target against the loaded scope and policy,
-then run `ares version`, `ares doctor`, `ares scope validate`, and `ares status`.
-Resume durable work if it exists. Otherwise begin a bounded, multi-class hunt.
+Run `ares version` and `ares engage current --json`. Resume a valid active
+engagement if it exists. Otherwise resolve the authoritative scope, exclusions,
+rules, rates, and useful HTTPS entrypoints using read-only research. Bootstrap
+and activate an isolated engagement with `ares engage init`, defaulting to safe
+policy unless the written rules clearly permit active testing. Never infer
+scope from a brand name. If authoritative scope cannot be resolved, ask only
+for the official scope URL or one explicitly authorized target—never a config
+path. Then run doctor, scope validation, status, and begin the hunt.
 
 Map real browser and API interactions, preserve methods, parameters, bodies,
 object IDs, identities, and workflow state, then rank and test evidence-backed
@@ -103,7 +127,8 @@ reproducible impact. Do not submit or disclose findings. Continue beyond the
 first candidate until coverage is complete or a precise operator-controlled
 blocker remains. Keep updates compact and use `ares://` evidence handles.
 
-Begin now with orientation, state recovery, and target validation.
+Begin now with orientation, engagement recovery or bootstrap, and target
+validation.
 ```
 
 For the expanded prompt with detailed stopping rules and engagement fields,
@@ -191,22 +216,21 @@ session, MCP, or assessment features.
 
 ## Set up an engagement
 
-Create one directory per authorized program. Keep its state outside the ARES
-source checkout so credentials, HAR files, reports, and target data never enter
-the project repository.
+CLI agents normally perform this step from the kickoff prompt. For manual use,
+`ares engage init` creates one isolated directory per authorized program,
+validates it, and remembers it as the active engagement. State stays outside
+the source checkout by default so credentials, HAR files, reports, and target
+data do not enter the project repository.
 
 macOS or Linux:
 
 ```bash
-mkdir -p "$HOME/ares-hunts/my-program"
-cd "$HOME/ares-hunts/my-program"
-ares init
-
-# Edit the generated scope and policy before sending traffic.
-$EDITOR scope.yaml
-$EDITOR policies/bug-bounty-safe.yaml
-
-export ARES_CONFIG="$PWD/ares.yaml"
+ares engage init --name "My Program" \
+  --target https://app.authorized.example \
+  --domain '*.authorized.example' \
+  --exclude excluded.authorized.example \
+  --policy safe --rate 2 --concurrency 2
+ares engage current
 ares scope validate
 ares doctor
 ares status
@@ -215,17 +239,21 @@ ares status
 Windows PowerShell:
 
 ```powershell
-$hunt = "$HOME\ares-hunts\my-program"
-New-Item -ItemType Directory -Force $hunt | Out-Null
-Set-Location $hunt
-ares init
-notepad scope.yaml
-notepad policies\bug-bounty-safe.yaml
-$env:ARES_CONFIG = "$PWD\ares.yaml"
+ares engage init --name "My Program" `
+  --target https://app.authorized.example `
+  --domain '*.authorized.example' `
+  --exclude excluded.authorized.example `
+  --policy safe --rate 2 --concurrency 2
+ares engage current
 ares scope validate
 ares doctor
 ares status
 ```
+
+Use `--dir` to choose another state directory. Use `ares engage use --config
+/path/to/ares.yaml` to activate a hand-authored or existing engagement. The
+`ARES_CONFIG` environment variable, when set, remains the highest-priority
+override.
 
 Use a passive policy when the program permits observation only. Select an
 active bug-bounty policy only when the written rules allow intrusive testing.
@@ -304,9 +332,10 @@ agent should read only:
 1. [`AGENTS.md`](AGENTS.md) — tool map, authority boundary, and proof contract.
 2. [`PLAYBOOK.md`](PLAYBOOK.md) — phased, multi-class hunt procedure.
 
-Copy [`START-HUNT.md`](START-HUNT.md), replace the target, and paste it into the
-agent session. The target in the prompt is only an entrypoint; the loaded
-`ARES_CONFIG` remains the authority boundary.
+Copy [`START-HUNT.md`](START-HUNT.md), replace the program or target, and paste
+it into the agent session. The agent resumes the durable active engagement or
+creates one from authoritative scope. The loaded scope remains the execution
+boundary.
 
 To expose the structured MCP interface:
 
@@ -348,6 +377,9 @@ silently converted into GET requests.
 
 | Goal | Command |
 | --- | --- |
+| Create and activate an engagement | `ares engage init --name NAME --target URL --policy safe` |
+| Inspect the active engagement | `ares engage current --json` |
+| Activate an existing config | `ares engage use --config /path/to/ares.yaml` |
 | Check installation | `ares doctor` |
 | Inspect resumable state | `ares status` |
 | Rank discovered assets | `ares asset rank --limit 25` |
