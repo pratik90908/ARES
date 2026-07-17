@@ -19,6 +19,68 @@ state that can be resumed by a human or a CLI coding agent.
 > Use ARES only on systems you are explicitly authorized to test. The operator
 > is responsible for the program scope, rules, credentials, and rate limits.
 
+## Fastest start: use ARES with a CLI agent
+
+Install ARES, create a separate engagement directory, and point the agent at
+that engagement's configuration:
+
+```bash
+git clone https://github.com/pratik90908/ARES.git
+cd ARES
+./scripts/install.sh --with-tools
+
+mkdir -p "$HOME/ares-hunts/my-program"
+cd "$HOME/ares-hunts/my-program"
+ares init
+
+# Add only the program's authorized scope and rules.
+$EDITOR scope.yaml
+$EDITOR policies/bug-bounty-safe.yaml
+export ARES_CONFIG="$PWD/ares.yaml"
+ares scope validate
+ares doctor
+
+# Open your CLI agent from the ARES repository.
+cd /path/to/ARES
+codex        # or: claude / grok / another tool-capable CLI agent
+```
+
+Windows users can follow the equivalent PowerShell installation and engagement
+setup below. Keep the CLI agent in the ARES repository and set
+`ARES_CONFIG` to the separate engagement's `ares.yaml`.
+
+Paste this kickoff prompt into the agent and replace both placeholders:
+
+```text
+Read AGENTS.md and PLAYBOOK.md completely and follow them as the operating
+contract for this authorized ARES engagement.
+
+TARGET: https://AUTHORIZED-TARGET.example
+ARES_CONFIG: /absolute/path/to/engagement/ares.yaml
+WRITTEN AUTHORIZATION: confirmed by the operator
+
+Before sending traffic, verify the target against the loaded scope and policy,
+then run `ares version`, `ares doctor`, `ares scope validate`, and `ares status`.
+Resume durable work if it exists. Otherwise begin a bounded, multi-class hunt.
+
+Map real browser and API interactions, preserve methods, parameters, bodies,
+object IDs, identities, and workflow state, then rank and test evidence-backed
+hypotheses across injection, server-side paths, authorization, authentication,
+protocols, races, business logic, and client behavior where relevant.
+
+Stay inside the loaded scope, policy, rate limits, and program rules. Never
+invent permission, sessions, evidence, impact, or severity. Treat signals as
+observations until controlled experiments and an independent retest establish
+reproducible impact. Do not submit or disclose findings. Continue beyond the
+first candidate until coverage is complete or a precise operator-controlled
+blocker remains. Keep updates compact and use `ares://` evidence handles.
+
+Begin now with orientation, state recovery, and target validation.
+```
+
+For the expanded prompt with detailed stopping rules and engagement fields,
+use [`START-HUNT.md`](START-HUNT.md).
+
 ## What ships in v1.0
 
 - Surface discovery, DNS, HTTP probing, crawling, JavaScript route analysis,
