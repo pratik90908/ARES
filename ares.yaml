@@ -1,0 +1,16 @@
+version: 1
+
+project:
+  name: ares-development
+
+storage:
+  directory: .ares
+  artifact_max_size_mb: 250
+
+execution:
+  default_runner: local
+  max_concurrency: 10
+  default_timeout: 10m
+
+scope_file: scope.example.yaml
+policy_file: policies/bug-bounty-safe.yaml

@@ -1,0 +1,8 @@
+version: 1
+name: lab
+allowed_operations: [surface.discover]
+allowed_risk_classes: [passive, safe, active, intrusive]
+allowed_tools: [subfinder]
+denied_tools: []
+require_approval: [destructive]
+max_runtime: 4h

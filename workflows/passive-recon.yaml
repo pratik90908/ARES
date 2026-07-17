@@ -1,0 +1,13 @@
+id: passive-recon
+version: 1
+description: Passive discovery for an authorized root domain
+inputs:
+  root_domain:
+    type: string
+    required: true
+steps:
+  - id: discover
+    operation: surface.discover
+    with:
+      target: "${inputs.root_domain}"
+      profile: passive

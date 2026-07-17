@@ -1,0 +1,36 @@
+id: recon-pipeline
+version: 1
+description: >
+  Generic recon pipeline: passive discovery, DNS, probe, technology,
+  crawl, and JS analysis. Executable via `ares workflow run`.
+  Program-agnostic — pass any authorized root_domain input.
+inputs:
+  root_domain:
+    type: string
+    required: true
+steps:
+  - id: discover
+    operation: surface.discover
+    with: {target: "${inputs.root_domain}", profile: passive}
+  - id: resolve_root
+    operation: dns.resolve
+    with: {target: "${inputs.root_domain}", profile: passive}
+    depends_on: [discover]
+  - id: probe_root
+    operation: host.probe
+    with: {target: "${inputs.root_domain}", profile: safe}
+    depends_on: [resolve_root]
+  - id: tech_root
+    operation: technology.identify
+    with: {target: "${inputs.root_domain}", profile: safe}
+    depends_on: [probe_root]
+  - id: crawl_root
+    operation: web.crawl
+    with: {target: "${inputs.root_domain}", profile: safe}
+    depends_on: [tech_root]
+  - id: js_root
+    operation: js.analyze
+    with: {target: "${inputs.root_domain}", profile: safe}
+    depends_on: [crawl_root]
+  - id: prioritize
+    note: "Continue dynamically with `ares assessment start --target ${inputs.root_domain}`; use `ares asset rank --limit 25` only for manual triage"

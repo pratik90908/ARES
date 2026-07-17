@@ -1,0 +1,28 @@
+id: authz-diff
+version: 1
+description: >
+  Differential authorization probe for a single URL.
+  Provide session_a (and optional session_b) via params when invoking
+  http.compare directly; this workflow documents the intended shape.
+  Prefer: ares run http.compare --target URL --session-a SESS --unauth
+inputs:
+  target_url:
+    type: string
+    required: true
+steps:
+  - id: baseline
+    operation: http.request
+    with:
+      target: "${inputs.target_url}"
+      profile: safe
+      method: GET
+  - id: compare_unauth
+    operation: http.compare
+    with:
+      target: "${inputs.target_url}"
+      profile: safe
+      method: GET
+      unauth: "1"
+    depends_on: [baseline]
+  - id: next
+    note: "If authz_candidate=1, create/validate a finding with evidence from compare step"

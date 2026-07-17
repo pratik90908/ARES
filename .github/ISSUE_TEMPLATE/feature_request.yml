@@ -1,0 +1,35 @@
+name: Feature request
+description: Propose a program-agnostic hunt-kit improvement.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Research workflow problem
+      description: What authorized research task is difficult today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed capability
+      description: Describe the smallest generic capability that solves it.
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Verification strategy
+      description: Which local fixture, healthy control, or golden benchmark should prove it?
+    validations:
+      required: true
+  - type: checkboxes
+    id: boundaries
+    attributes:
+      label: Design boundaries
+      options:
+        - label: The proposal is not tuned to one bounty program or vendor.
+          required: true
+        - label: The proposal preserves runtime scope and policy enforcement.
+          required: true

@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a reproducible defect in ARES without including target or credential data.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not post live credentials, private target data, or undisclosed vulnerabilities. Follow SECURITY.md for sensitive reports.
+  - type: input
+    id: version
+    attributes:
+      label: ARES version
+      description: Output of `ares version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS
+        - Linux
+        - Windows
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What happened, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Use a local fixture or sanitized example.test target where possible.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Sanitized doctor output
+      description: Remove local paths, tokens, cookies, and engagement details.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Safety check
+      options:
+        - label: I removed credentials, sessions, HAR contents, target data, and private evidence.
+          required: true

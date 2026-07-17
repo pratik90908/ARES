@@ -1,0 +1,11 @@
+services:
+  ares:
+    build: .
+    read_only: true
+    stdin_open: true
+    volumes:
+      - ./.ares:/.ares
+      - ./ares.yaml:/ares.yaml:ro
+      - ./scope.example.yaml:/scope.example.yaml:ro
+      - ./policies:/policies:ro
+    command: ["serve", "--mcp"]

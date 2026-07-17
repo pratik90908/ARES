@@ -1,0 +1,33 @@
+version: 1
+name: bug-bounty-active
+# Active testing for authorized bug bounty: recon + controlled injection packs.
+# Still denies unrestricted destructive tooling. Prefer --allow-time / escalate
+# only when policy and program rules allow.
+allowed_operations:
+  - surface.discover
+  - dns.resolve
+  - host.probe
+  - technology.identify
+  - web.crawl
+  - js.analyze
+  - http.request
+  - http.replay
+  - http.compare
+allowed_risk_classes:
+  - passive
+  - safe
+  - intrusive
+allowed_tools:
+  - subfinder
+  - httpx
+  - dns
+  - tech
+  - crawl
+  - jsanalyze
+  - httpreq
+  - httpreplay
+  - httpcompare
+denied_tools: []
+require_approval:
+  - destructive
+max_runtime: 45m

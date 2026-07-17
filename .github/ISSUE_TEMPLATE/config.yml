@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Sensitive security report
+    url: https://github.com/pratik90908/ARES/security/advisories/new
+    about: Privately report a vulnerability in ARES itself. Never disclose a third-party target here.

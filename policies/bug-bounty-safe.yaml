@@ -1,0 +1,29 @@
+version: 1
+name: bug-bounty-safe
+allowed_operations:
+  - surface.discover
+  - dns.resolve
+  - host.probe
+  - technology.identify
+  - web.crawl
+  - js.analyze
+  - http.request
+  - http.replay
+  - http.compare
+allowed_risk_classes:
+  - passive
+  - safe
+allowed_tools:
+  - subfinder
+  - httpx
+  - dns
+  - tech
+  - crawl
+  - jsanalyze
+  - httpreq
+  - httpreplay
+  - httpcompare
+denied_tools: []
+require_approval:
+  - intrusive
+max_runtime: 30m

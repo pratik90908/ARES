@@ -1,0 +1,8 @@
+version: 1
+name: source-code-review
+allowed_operations: []
+allowed_risk_classes: [passive, safe]
+allowed_tools: []
+denied_tools: []
+require_approval: [intrusive, destructive]
+max_runtime: 1h

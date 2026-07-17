@@ -1,0 +1,16 @@
+version: 1
+name: example-authorized-engagement
+
+allowed_domains:
+  - example.com
+  - "*.example.com"
+allowed_ips: []
+exclusions:
+  - admin.example.com
+allowed_ports: [80, 443]
+allowed_url_paths:
+  - "/*"
+max_request_rate: 5
+max_concurrency: 5
+max_runtime: 30m
+# expires_at: 2027-01-01T00:00:00Z

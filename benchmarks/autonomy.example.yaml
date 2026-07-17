@@ -1,0 +1,14 @@
+version: 1
+cases:
+  # Replace with an owned or intentionally vulnerable local lab that is present
+  # in the active scope manifest. Expected is a case-insensitive finding-title
+  # fragment; omit it for queue-completion smoke tests.
+  - id: local-web-lab
+    target: http://127.0.0.1:8080/
+    expected: xss
+    notes: prioritize observed input reflection and authorization boundaries
+    expected_kind: client_dataflow
+    expected_pivot: inject.xss
+    min_coverage: 1
+    max_false_positives: 1
+    max_tasks: 120

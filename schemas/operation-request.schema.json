@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ares.security/schemas/operation-request.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["operation", "target"],
+  "properties": {
+    "operation": {"enum": ["surface.discover", "host.probe"]},
+    "target": {"type": "string", "minLength": 1, "maxLength": 253},
+    "profile": {"enum": ["passive", "standard"], "default": "passive"},
+    "max_items": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 100}
+  }
+}
