@@ -1,15 +1,16 @@
-# ARES v1.0 — Bug Bounty Hunt Kit
+# ARES v1.0 — Autonomous Bug Bounty Hunter
 
-![ARES Bug Bounty Hunt Kit](docs/assets/ares-huntkit.png)
+![ARES Autonomous Bug Bounty Hunter](docs/assets/ares-huntkit.png)
 
 [![Cross-platform tests](https://github.com/pratik90908/ARES/actions/workflows/portable.yml/badge.svg)](https://github.com/pratik90908/ARES/actions/workflows/portable.yml)
 [![Release](https://img.shields.io/github/v/release/pratik90908/ARES)](https://github.com/pratik90908/ARES/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-ARES is a cross-platform hunt kit for authorized bug bounty research. It maps
-web and API attack surfaces, captures real browser request shapes, runs
-policy-gated security experiments, compares identities and application state,
-and packages reproducible evidence for human review.
+ARES is a cross-platform autonomous bug bounty hunter for authorized security
+research. It maps web and API attack surfaces, captures real browser request
+shapes, runs policy-gated experiments, compares identities and application
+state, independently retests candidates, and packages reproducible evidence for
+human review.
 
 It is built for researchers who want one durable workflow instead of a pile of
 disconnected scanner output. ARES keeps scope, sessions, observations,
@@ -18,6 +19,95 @@ state that can be resumed by a human or a CLI coding agent.
 
 > Use ARES only on systems you are explicitly authorized to test. The operator
 > is responsible for the program scope, rules, credentials, and rate limits.
+
+## Token-efficient by design
+
+ARES is built for deep hunts without flooding the model context. The runtime
+keeps the large, repetitive material on disk and gives the CLI agent compact
+decision-ready views:
+
+- **Compact capsules instead of raw dumps.** Commands return summaries,
+  counts, next actions, and `ares://` evidence handles. Full responses remain
+  available only when a specific proof question needs them.
+- **Ranked frontiers instead of endless recon lists.** ARES selects diverse,
+  high-value assets and browser navigations before spending requests or agent
+  attention on them.
+- **Request-shape deduplication.** Equivalent URLs and interactions collapse
+  into reusable observations rather than repeatedly consuming hunt budget and
+  context.
+- **Durable resume.** SQLite state preserves tasks, hypotheses, controls,
+  findings, provenance, and tested negatives, so a fresh CLI-agent session can
+  continue from `ares status` without replaying the whole hunt history.
+- **Metadata-first evidence.** Agents inspect small evidence summaries by
+  default and load original bytes explicitly with `--raw` only when required.
+- **Negative knowledge stays useful.** Contradicted claims and healthy controls
+  remain recorded, preventing the next session from rediscovering the same
+  false leads.
+
+The result is more of the context window spent deciding what to test and prove,
+and less spent rereading scanner output, duplicate endpoints, and old chat.
+
+## Fastest start: use ARES with a CLI agent
+
+Install ARES, create a separate engagement directory, and point the agent at
+that engagement's configuration:
+
+```bash
+git clone https://github.com/pratik90908/ARES.git
+cd ARES
+./scripts/install.sh --with-tools
+
+mkdir -p "$HOME/ares-hunts/my-program"
+cd "$HOME/ares-hunts/my-program"
+ares init
+
+# Add only the program's authorized scope and rules.
+$EDITOR scope.yaml
+$EDITOR policies/bug-bounty-safe.yaml
+export ARES_CONFIG="$PWD/ares.yaml"
+ares scope validate
+ares doctor
+
+# Open your CLI agent from the ARES repository.
+cd /path/to/ARES
+codex        # or: claude / grok / another tool-capable CLI agent
+```
+
+Windows users can follow the equivalent PowerShell installation and engagement
+setup below. Keep the CLI agent in the ARES repository and set
+`ARES_CONFIG` to the separate engagement's `ares.yaml`.
+
+Paste this kickoff prompt into the agent and replace both placeholders:
+
+```text
+Read AGENTS.md and PLAYBOOK.md completely and follow them as the operating
+contract for this authorized ARES engagement.
+
+TARGET: https://AUTHORIZED-TARGET.example
+ARES_CONFIG: /absolute/path/to/engagement/ares.yaml
+WRITTEN AUTHORIZATION: confirmed by the operator
+
+Before sending traffic, verify the target against the loaded scope and policy,
+then run `ares version`, `ares doctor`, `ares scope validate`, and `ares status`.
+Resume durable work if it exists. Otherwise begin a bounded, multi-class hunt.
+
+Map real browser and API interactions, preserve methods, parameters, bodies,
+object IDs, identities, and workflow state, then rank and test evidence-backed
+hypotheses across injection, server-side paths, authorization, authentication,
+protocols, races, business logic, and client behavior where relevant.
+
+Stay inside the loaded scope, policy, rate limits, and program rules. Never
+invent permission, sessions, evidence, impact, or severity. Treat signals as
+observations until controlled experiments and an independent retest establish
+reproducible impact. Do not submit or disclose findings. Continue beyond the
+first candidate until coverage is complete or a precise operator-controlled
+blocker remains. Keep updates compact and use `ares://` evidence handles.
+
+Begin now with orientation, state recovery, and target validation.
+```
+
+For the expanded prompt with detailed stopping rules and engagement fields,
+use [`START-HUNT.md`](START-HUNT.md).
 
 ## What ships in v1.0
 
