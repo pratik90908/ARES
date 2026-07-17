@@ -1,15 +1,16 @@
-# ARES v1.0 — Bug Bounty Hunt Kit
+# ARES v1.0 — Autonomous Bug Bounty Hunter
 
-![ARES Bug Bounty Hunt Kit](docs/assets/ares-huntkit.png)
+![ARES Autonomous Bug Bounty Hunter](docs/assets/ares-huntkit.png)
 
 [![Cross-platform tests](https://github.com/pratik90908/ARES/actions/workflows/portable.yml/badge.svg)](https://github.com/pratik90908/ARES/actions/workflows/portable.yml)
 [![Release](https://img.shields.io/github/v/release/pratik90908/ARES)](https://github.com/pratik90908/ARES/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-ARES is a cross-platform hunt kit for authorized bug bounty research. It maps
-web and API attack surfaces, captures real browser request shapes, runs
-policy-gated security experiments, compares identities and application state,
-and packages reproducible evidence for human review.
+ARES is a cross-platform autonomous bug bounty hunter for authorized security
+research. It maps web and API attack surfaces, captures real browser request
+shapes, runs policy-gated experiments, compares identities and application
+state, independently retests candidates, and packages reproducible evidence for
+human review.
 
 It is built for researchers who want one durable workflow instead of a pile of
 disconnected scanner output. ARES keeps scope, sessions, observations,
@@ -18,6 +19,33 @@ state that can be resumed by a human or a CLI coding agent.
 
 > Use ARES only on systems you are explicitly authorized to test. The operator
 > is responsible for the program scope, rules, credentials, and rate limits.
+
+## Token-efficient by design
+
+ARES is built for deep hunts without flooding the model context. The runtime
+keeps the large, repetitive material on disk and gives the CLI agent compact
+decision-ready views:
+
+- **Compact capsules instead of raw dumps.** Commands return summaries,
+  counts, next actions, and `ares://` evidence handles. Full responses remain
+  available only when a specific proof question needs them.
+- **Ranked frontiers instead of endless recon lists.** ARES selects diverse,
+  high-value assets and browser navigations before spending requests or agent
+  attention on them.
+- **Request-shape deduplication.** Equivalent URLs and interactions collapse
+  into reusable observations rather than repeatedly consuming hunt budget and
+  context.
+- **Durable resume.** SQLite state preserves tasks, hypotheses, controls,
+  findings, provenance, and tested negatives, so a fresh CLI-agent session can
+  continue from `ares status` without replaying the whole hunt history.
+- **Metadata-first evidence.** Agents inspect small evidence summaries by
+  default and load original bytes explicitly with `--raw` only when required.
+- **Negative knowledge stays useful.** Contradicted claims and healthy controls
+  remain recorded, preventing the next session from rediscovering the same
+  false leads.
+
+The result is more of the context window spent deciding what to test and prove,
+and less spent rereading scanner output, duplicate endpoints, and old chat.
 
 ## Fastest start: use ARES with a CLI agent
 

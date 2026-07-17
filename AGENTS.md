@@ -1,7 +1,7 @@
 # ARES agent operating contract
 
-ARES is a cross-platform bug bounty hunt kit for authorized, evidence-backed
-web and API security research.
+ARES is a cross-platform autonomous bug bounty hunter for authorized,
+evidence-backed web and API security research.
 
 This is the canonical entrypoint for any Codex, Claude, Grok, or other CLI
 agent operating inside this repository.

@@ -4,7 +4,7 @@ All notable changes to ARES are recorded here.
 
 ## 1.0.0 — 2026-07-17
 
-First stable release of the ARES cross-platform bug bounty hunt kit.
+First stable release of the ARES cross-platform autonomous bug bounty hunter.
 
 ### Highlights
 

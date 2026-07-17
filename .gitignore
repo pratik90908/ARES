@@ -1,9 +1,9 @@
 .ares/
-ares
-ares.exe
+/ares
+/ares.exe
 *.test
 coverage.out
-dist/
+/dist/
 .DS_Store
 *.db
 *.db-shm

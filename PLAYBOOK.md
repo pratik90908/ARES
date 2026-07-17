@@ -1,7 +1,8 @@
 # ARES hunt playbook (agent procedure)
 
-Use ARES as a disciplined, multi-class bug bounty hunt kit: capture real
-application behavior, test bounded hypotheses, and retain reproducible proof.
+Use ARES as a disciplined, multi-class autonomous bug bounty hunter: capture
+real application behavior, test bounded hypotheses, and retain reproducible
+proof.
 
 Use this as the **operating procedure** every session.
 
