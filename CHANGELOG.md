@@ -2,6 +2,23 @@
 
 All notable changes to ARES are recorded here.
 
+## Unreleased
+
+### Agent-first engagement bootstrap
+
+- Added `ares engage init`, `ares engage use`, and `ares engage current` for
+  isolated engagement creation and durable cross-shell activation on macOS,
+  Linux, and Windows.
+- CLI agents can now turn an authoritative program URL or authorized target
+  into a validated local scope and begin work without requiring the operator
+  to create directories or export `ARES_CONFIG`.
+- Updated the agent contract, playbook, kickoff prompt, and front-page
+  quickstart to resolve official rules first, default to safe policy, never
+  infer scope from a brand name, and ask one concise question only when an
+  authoritative scope cannot be established.
+- `ares scope validate`, `doctor`, and normal commands now follow the persisted
+  active engagement when no explicit environment override is present.
+
 ## 1.0.0 — 2026-07-17
 
 First stable release of the ARES cross-platform autonomous bug bounty hunter.

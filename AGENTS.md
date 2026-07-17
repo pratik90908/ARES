@@ -21,16 +21,69 @@ Run this orientation sequence before sending target traffic:
 
 ```bash
 export PATH="$(pwd)/.ares/bin:$(pwd):$PATH"
-test -n "$ARES_CONFIG" && printf '%s\n' "$ARES_CONFIG"
 ares version
+ares engage current --json
 ares doctor
 ares scope validate
 ares status
 ```
 
-Use the operator's existing `ARES_CONFIG`. Never silently substitute a sample
-configuration. If `ARES_CONFIG`, written authorization, target scope, or policy
-is missing, stop before traffic and ask for that exact item.
+`ARES_CONFIG` is an optional override, not a prerequisite. ARES remembers the
+active engagement across shells and operating systems. The repository's
+`ares.yaml` is a development sample and is never an engagement merely because
+the agent was opened in this directory.
+
+### Zero-config bootstrap
+
+Do **not** stop merely because `ARES_CONFIG` is missing. When `ares engage
+current --json` reports no active engagement:
+
+1. Treat the program name or URL in the operator's prompt as a discovery lead,
+   never as permission or scope by itself.
+2. Using read-only research, locate the authoritative program page and current
+   scope/rules published by the program owner or its bounty platform.
+3. Extract exact eligible domains/hosts, exclusions, test restrictions, rate
+   limits, and useful HTTPS entrypoints. Do not infer branded domains from a
+   company or government name.
+4. Default to `safe` policy. Select `active` only when the written rules clearly
+   permit the corresponding controlled testing.
+5. Bootstrap and activate an isolated engagement, then validate it:
+
+   ```bash
+   ares engage init --name "PROGRAM" \
+     --target https://authorized-entry.example \
+     --domain authorized-entry.example \
+     --domain '*.authorized-zone.example' \
+     --exclude excluded.authorized-zone.example \
+     --policy safe --rate 2 --concurrency 2 --json
+   ares doctor
+   ares scope validate
+   ares status
+   ```
+
+   Supply only values supported by the authoritative scope. `--target` also
+   admits that exact host; `--domain` is useful for an explicitly authorized
+   wildcard or additional host. The generated state lives outside the source
+   checkout by default and becomes the durable active engagement.
+6. Begin the bounded hunt without asking the operator to choose routine
+   commands.
+
+If an engagement is already active, validate and resume it. Use `ares engage
+use --config /path/to/ares.yaml` only when the operator explicitly supplies an
+existing config.
+
+Ask one concise question only when authorization is unconfirmed, the program
+name is ambiguous, or no authoritative enumerable scope can be found:
+
+```text
+Send the official program/scope URL or one explicitly authorized target.
+```
+
+Do not respond with a checklist of config paths, directories, targets, and
+policies. Those are outputs of bootstrap, not chores for the operator.
+If `ares engage current` reports a stale nonexistent environment override,
+clear that invalid `ARES_CONFIG` in the agent shell and bootstrap; do not ask
+the operator to repair a placeholder path.
 
 If state already exists, resume it before creating new work:
 
@@ -83,9 +136,9 @@ terminal hunt condition.
   blocked hypothesis. Drain the other relevant research domains.
 - When a path stalls, change the information source: browser observation, JS,
   OpenAPI, HAR, forms, object IDs, identities, OOB, or another surface.
-- Ask the operator only for a genuine missing prerequisite: authorization,
-  scope choice, credentials/accounts, MFA action, OOB exposure, or approval for
-  a material external side effect.
+- Ask the operator only for a genuine missing prerequisite: authorization, an
+  authoritative scope lead that cannot be resolved, credentials/accounts, MFA
+  action, OOB exposure, or approval for a material external side effect.
 - Preserve resumability. Use durable ARES state and engagement notes rather
   than relying on chat memory.
 
@@ -340,6 +393,7 @@ repeated no-signal  → stop reseeding; move to a different surface/domain
 
 ```text
 ares doctor | version | status | init | scope validate
+ares engage init|use|current
 ares run <operation> --target … [--json]
 ares hunt seed|auto|tick|list|purge|requeue
 ares pack run <pack> --target … [--param … --identity-a …]

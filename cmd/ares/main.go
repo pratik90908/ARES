@@ -75,6 +75,8 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 	switch args[0] {
 	case "init":
 		return initProject(out)
+	case "engage":
+		return engageCommand(args[1:], out)
 	case "version":
 		fmt.Fprintln(out, "ares", version)
 		return nil
@@ -139,7 +141,7 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 	}
 }
 func usage(w io.Writer) error {
-	fmt.Fprintln(w, "ARES — cross-platform autonomous bug bounty hunter.\n\nUsage: ares <assessment|init|doctor|status|scope|tool|operation|run|workflow|session|identity|graph|exchange|hunt|live|pack|payload|memory|har|oob|asset|finding|evidence|serve|version>\n\nAssessment: ares assessment start --target URL\nFocused loop: ares status → ares hunt auto → ares finding retest <id>")
+	fmt.Fprintln(w, "ARES — cross-platform autonomous bug bounty hunter.\n\nUsage: ares <engage|assessment|init|doctor|status|scope|tool|operation|run|workflow|session|identity|graph|exchange|hunt|live|pack|payload|memory|har|oob|asset|finding|evidence|serve|version>\n\nBootstrap: ares engage init --name PROGRAM --target URL\nAssessment: ares assessment start --target URL\nFocused loop: ares status → ares hunt auto → ares finding retest <id>")
 	return nil
 }
 
@@ -1103,9 +1105,16 @@ func scopeCommand(args []string, out io.Writer) error {
 	if len(args) == 0 {
 		return fmt.Errorf("scope requires validate or show")
 	}
-	file := "scope.yaml"
+	file := ""
 	if len(args) > 1 {
 		file = args[1]
+	} else {
+		configPath := activeConfigPath()
+		cfg, err := config.Load(configPath)
+		if err != nil {
+			return err
+		}
+		file = relativeTo(filepath.Dir(configPath), cfg.ScopeFile)
 	}
 	m, err := scope.Load(file)
 	if err != nil {
@@ -1190,6 +1199,9 @@ func mustAbs(p string) string  { v, _ := filepath.Abs(p); return v }
 func exitCode(error) int       { return 1 }
 func activeConfigPath() string {
 	if p := os.Getenv("ARES_CONFIG"); p != "" {
+		return p
+	}
+	if p := persistedActiveConfig(); p != "" {
 		return p
 	}
 	return "ares.yaml"
