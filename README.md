@@ -84,8 +84,6 @@ Read AGENTS.md and PLAYBOOK.md completely and follow them as the operating
 contract for this authorized ARES engagement.
 
 TARGET: https://AUTHORIZED-TARGET.example
-ARES_CONFIG: /absolute/path/to/engagement/ares.yaml
-WRITTEN AUTHORIZATION: confirmed by the operator
 
 Before sending traffic, verify the target against the loaded scope and policy,
 then run `ares version`, `ares doctor`, `ares scope validate`, and `ares status`.
